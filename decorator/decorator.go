@@ -195,6 +195,9 @@ func (a *Adapter) Capabilities() filesystem.CapabilitySet {
 				filesystem.CapabilityMetadata,
 				filesystem.CapabilityVisibility,
 				filesystem.CapabilityMultipart:
+			case filesystem.CapabilityRead, filesystem.CapabilityList, filesystem.CapabilityStat,
+				filesystem.CapabilityRangeRead, filesystem.CapabilityChecksum, filesystem.CapabilityTemporaryURL:
+				fallthrough
 			default:
 				filtered = append(filtered, capability)
 			}

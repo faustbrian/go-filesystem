@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file. The
 format follows Keep a Changelog and the project uses Semantic Versioning.
 
+## Unreleased
+
+### Changed
+
+- List every capability and `reflect.Kind` explicitly in the read-only and
+  nil-dependency switches, and open the TCP fault proxy's sockets through
+  context-aware dialers, for the Golib lint floor. Behavior is unchanged.
+- Document that `Lister.List` returns a non-nil iterator whenever its error
+  is nil. Custom `Lister` implementations must meet this obligation.
+
 ## 2.0.3 - 2026-10-22
 
 ### Changed

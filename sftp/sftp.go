@@ -465,7 +465,7 @@ func (a *Adapter) list(ctx context.Context, session remoteSession, directory fil
 			return strings.Compare(left.Name(), right.Name())
 		})
 		for _, info := range infos {
-			switch info.Mode().Type() {
+			switch info.Mode().Type() { //nolint:exhaustive // FileMode.Type is a bit set, not an enum; only the symlink type is denied here.
 			case fs.ModeSymlink:
 				return nil, fmt.Errorf("sftp: symbolic link %q is denied", info.Name())
 			}
@@ -653,7 +653,7 @@ func (a *Adapter) rejectSymlinks(session remoteSession, logicalPath filesystem.P
 		if err != nil {
 			return err
 		}
-		switch info.Mode().Type() {
+		switch info.Mode().Type() { //nolint:exhaustive // FileMode.Type is a bit set, not an enum; only the symlink type is denied here.
 		case fs.ModeSymlink:
 			return fmt.Errorf("sftp: symbolic link %q is denied", candidate)
 		}

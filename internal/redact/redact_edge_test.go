@@ -63,7 +63,7 @@ func TestSanitizedErrorContract(t *testing.T) {
 
 	cause := errors.New("cause")
 	err := sanitizedError{cause: cause, message: "safe"}
-	if err.Error() != "safe" || err.Unwrap() != cause {
+	if err.Error() != "safe" || err.Unwrap() != cause { //nolint:errorlint // the exact unwrapped cause is the asserted contract
 		t.Fatalf("sanitizedError = %q, unwrap %v", err.Error(), err.Unwrap())
 	}
 }

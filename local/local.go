@@ -576,7 +576,7 @@ func (a *Adapter) checkSymlinks(logicalPath filesystem.Path, includeFinal bool) 
 		if err != nil {
 			return mapError(logicalPath, err)
 		}
-		switch info.Mode().Type() {
+		switch info.Mode().Type() { //nolint:exhaustive // FileMode.Type is a bit set, not an enum; only the symlink type is denied here.
 		case fs.ModeSymlink:
 			return fmt.Errorf("local: symbolic link %q is denied", name)
 		}

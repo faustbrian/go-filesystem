@@ -225,7 +225,7 @@ func TestTCPFaultProxyInjectsBidirectionalNetworkFaults(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = proxy.Close() })
-	connection, err := net.Dial("tcp", proxy.Address())
+	connection, err := (&net.Dialer{}).DialContext(context.Background(), "tcp", proxy.Address())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -265,7 +265,7 @@ func TestTCPFaultProxyRejectsInvalidUpstream(t *testing.T) {
 
 func startEchoServer(t *testing.T) (string, <-chan struct{}) {
 	t.Helper()
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	listener, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}

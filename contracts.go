@@ -49,6 +49,7 @@ type Deleter interface {
 // Lister returns a closeable iterator over provider-selected logical entries.
 type Lister interface {
 	// List returns a caller-owned iterator; close it on exhaustion and errors.
+	// List returns a non-nil iterator whenever its error is nil.
 	// A result limit need not bound upstream buffering or full snapshot construction.
 	List(context.Context, Path, ListOptions) (EntryIterator, error)
 }

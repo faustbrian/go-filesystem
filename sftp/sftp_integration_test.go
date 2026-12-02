@@ -71,7 +71,7 @@ func TestRealSessionStandardRename(t *testing.T) {
 }
 
 func TestNewReportsSSHHandshakeAndSubsystemFailures(t *testing.T) {
-	handshakeListener, err := net.Listen("tcp", "127.0.0.1:0")
+	handshakeListener, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -127,7 +127,7 @@ func newLoopbackServer(t *testing.T) loopbackServer {
 		},
 	}
 	configuration.AddHostKey(signer)
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	listener, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -170,7 +170,7 @@ func newRejectingSubsystemServer(t *testing.T) loopbackServer {
 		},
 	}
 	configuration.AddHostKey(signer)
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	listener, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}

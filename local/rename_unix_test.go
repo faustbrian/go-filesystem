@@ -24,7 +24,7 @@ func TestMoveExclusiveRenameErrorClassification(t *testing.T) {
 		}
 	}
 	for _, ordinary := range []error{nil, unix.EEXIST, unix.EXDEV, unix.EBADF, unix.EINVAL} {
-		if got := exclusiveRenameError(ordinary); got != ordinary {
+		if got := exclusiveRenameError(ordinary); got != ordinary { //nolint:errorlint // ordinary results must pass through as the identical error
 			t.Fatalf("native rename result replaced: got=%v want=%v", got, ordinary)
 		}
 	}

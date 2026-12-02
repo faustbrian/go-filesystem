@@ -62,6 +62,9 @@ func TestMoveWindowsRenameBufferMaximumName(t *testing.T) {
 
 func TestMoveWindowsRenameBufferSurrogatePair(t *testing.T) {
 	got := marshalWindowsRenameInformation(8, 0, []uint16{'a', 0xd834, 0xdd1e, 0})
+	if len(got) < 28 {
+		t.Fatalf("rename information is %d bytes", len(got))
+	}
 	// FileNameLength is UTF-16 bytes, not UTF-8 bytes or Unicode scalar count.
 	if !bytes.Equal(got[16:28], []byte{6, 0, 0, 0, 'a', 0, 0x34, 0xd8, 0x1e, 0xdd, 0, 0}) {
 		t.Fatalf("surrogate filename ABI=%x", got[16:28])

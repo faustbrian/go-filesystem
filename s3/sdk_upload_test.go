@@ -207,7 +207,7 @@ func TestSDKUploadMultipartPublicationAndAbort(t *testing.T) {
 				}
 				_, _ = writer.Write(payload)
 				err = writer.Close()
-				if err == nil || writer.Close() != err {
+				if err == nil || writer.Close() != err { //nolint:errorlint // repeated Close must return the identical error
 					t.Fatal("Close lost asynchronous upload failure or changed it on repetition")
 				}
 			} else {

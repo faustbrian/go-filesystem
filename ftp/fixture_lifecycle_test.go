@@ -2,6 +2,7 @@ package ftp
 
 import (
 	"bufio"
+	"context"
 	"errors"
 	"io"
 	"net"
@@ -10,7 +11,7 @@ import (
 )
 
 func TestLoopbackFTPListenerClosesAcceptedConnections(t *testing.T) {
-	base, err := net.Listen("tcp", "127.0.0.1:0")
+	base, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -23,7 +24,7 @@ func TestLoopbackFTPListenerClosesAcceptedConnections(t *testing.T) {
 			connection, _ := listener.Accept()
 			accepted <- connection
 		}()
-		client, err := net.DialTimeout("tcp", base.Addr().String(), time.Second)
+		client, err := (&net.Dialer{Timeout: time.Second}).DialContext(context.Background(), "tcp", base.Addr().String())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -53,7 +54,7 @@ func TestLoopbackFTPListenerClosesAcceptedConnections(t *testing.T) {
 }
 
 func TestLoopbackFTPListenerDoesNotEscapeInFlightAccept(t *testing.T) {
-	base, err := net.Listen("tcp", "127.0.0.1:0")
+	base, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,7 +76,7 @@ func TestLoopbackFTPListenerDoesNotEscapeInFlightAccept(t *testing.T) {
 		}
 		accepted <- err
 	}()
-	client, err := net.DialTimeout("tcp", base.Addr().String(), time.Second)
+	client, err := (&net.Dialer{Timeout: time.Second}).DialContext(context.Background(), "tcp", base.Addr().String())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -111,7 +112,7 @@ func TestLoopbackFTPServerCleanupClosesIdleSession(t *testing.T) {
 	if !t.Run("fixture", func(t *testing.T) {
 		address := startModeServer(t, t.TempDir(), TLSPlaintext, nil)
 		var err error
-		client, err = net.DialTimeout("tcp", address, time.Second)
+		client, err = (&net.Dialer{Timeout: time.Second}).DialContext(context.Background(), "tcp", address)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -125,6 +126,9 @@ func TestLoopbackFTPServerCleanupClosesIdleSession(t *testing.T) {
 		// fixture cleanup must close its socket and observe ClientDisconnected.
 	}) {
 		return
+	}
+	if client == nil {
+		t.Fatal("fixture subtest left no client connection")
 	}
 	if err := client.SetReadDeadline(time.Now().Add(time.Second)); err != nil {
 		t.Fatal(err)
