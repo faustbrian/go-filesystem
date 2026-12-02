@@ -1,6 +1,7 @@
 package local
 
 import (
+	"context"
 	"errors"
 	"os"
 	"os/exec"
@@ -12,7 +13,7 @@ import (
 func TestMoveFailedParentAcquisitionClosesSourceHandleDarwin(t *testing.T) {
 	const childFlag = "GOLIB_TEST_PARENT_CLEANUP_CHILD"
 	if os.Getenv(childFlag) != "1" {
-		command := exec.Command(os.Args[0], "-test.run=^TestMoveFailedParentAcquisitionClosesSourceHandleDarwin$", "-test.count=1", "-test.timeout=30s")
+		command := exec.CommandContext(context.Background(), os.Args[0], "-test.run=^TestMoveFailedParentAcquisitionClosesSourceHandleDarwin$", "-test.count=1", "-test.timeout=30s")
 		command.Env = append(os.Environ(), childFlag+"=1")
 		if output, err := command.CombinedOutput(); err != nil {
 			t.Fatalf("isolated handle cleanup: %v\n%s", err, output)

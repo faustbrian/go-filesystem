@@ -119,7 +119,7 @@ func TestConcurrentReadersObserveCompleteAtomicWrites(t *testing.T) {
 				content, readErr := io.ReadAll(stream)
 				closeErr := stream.Close()
 				if readErr != nil || closeErr != nil {
-					report(fmt.Errorf("read concurrent object: read %v, close %v", readErr, closeErr))
+					report(fmt.Errorf("read concurrent object: read %v, close %v", readErr, closeErr)) //nolint:errorlint // both errors are diagnostic text in a test failure report
 					return
 				}
 				if _, ok := valid[string(content)]; !ok {

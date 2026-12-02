@@ -114,7 +114,7 @@ func (f *IOFS) metadata(ctx context.Context, logicalPath Path) (Metadata, error)
 	}
 	hasEntry := iterator.Next()
 	iteratorErr := iterator.Err()
-	closeErr := iterator.Close()
+	closeErr := iterator.Close() //nolint:nilaway // the Lister contract requires a non-nil iterator whenever List's error is nil, and listErr was checked above.
 	if iteratorErr != nil || closeErr != nil {
 		return Metadata{}, errors.Join(iteratorErr, closeErr)
 	}

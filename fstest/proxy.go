@@ -1,6 +1,7 @@
 package fstest
 
 import (
+	"context"
 	"errors"
 	"io"
 	"net"
@@ -53,7 +54,7 @@ func NewTCPFaultProxy(upstream string, options TCPFaultProxyOptions) (*TCPFaultP
 	if options.ClientToServer.Latency < 0 || options.ServerToClient.Latency < 0 {
 		return nil, errors.New("fstest: TCP fault proxy latency must not be negative")
 	}
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	listener, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "127.0.0.1:0")
 	if err != nil {
 		return nil, err
 	}
@@ -106,7 +107,7 @@ func (p *TCPFaultProxy) accept() {
 
 func (p *TCPFaultProxy) forward(client net.Conn) {
 	defer p.wait.Done()
-	server, err := net.Dial("tcp", p.upstream)
+	server, err := (&net.Dialer{}).DialContext(context.Background(), "tcp", p.upstream)
 	if err != nil {
 		_ = client.Close()
 		return
