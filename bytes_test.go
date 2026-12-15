@@ -88,8 +88,8 @@ func TestReadAllFailures(t *testing.T) {
 	errRead := errors.New("read failed")
 	errClose := errors.New("close failed")
 
-	//nolint:staticcheck // A nil context is the rejected input under test.
-	if _, err := filesystem.ReadAll(nil, store, path, 1); !errors.Is(err, filesystem.ErrContextRequired) {
+	var nilContext context.Context
+	if _, err := filesystem.ReadAll(nilContext, store, path, 1); !errors.Is(err, filesystem.ErrContextRequired) {
 		t.Fatalf("ReadAll(nil context) error = %v", err)
 	}
 	if _, err := filesystem.ReadAll(context.Background(), nil, path, 1); err == nil {
@@ -162,8 +162,8 @@ func TestWriteBytesPublishesData(t *testing.T) {
 	if _, err := filesystem.WriteBytes(ctx, store, path, []byte("again"), filesystem.WriteOptions{IfNoneMatch: true}); !errors.Is(err, filesystem.ErrPreconditionFailed) {
 		t.Fatalf("WriteBytes(IfNoneMatch existing) error = %v, want ErrPreconditionFailed", err)
 	}
-	//nolint:staticcheck // A nil context is the rejected input under test.
-	if _, err := filesystem.WriteBytes(nil, store, path, nil, filesystem.WriteOptions{}); !errors.Is(err, filesystem.ErrContextRequired) {
+	var nilContext context.Context
+	if _, err := filesystem.WriteBytes(nilContext, store, path, nil, filesystem.WriteOptions{}); !errors.Is(err, filesystem.ErrContextRequired) {
 		t.Fatalf("WriteBytes(nil context) error = %v", err)
 	}
 	if _, err := filesystem.WriteBytes(ctx, nil, path, nil, filesystem.WriteOptions{}); err == nil {
