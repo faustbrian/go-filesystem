@@ -5,6 +5,8 @@ format follows Keep a Changelog and the project uses Semantic Versioning.
 
 ## Unreleased
 
+## 2.1.0 - 2026-12-15
+
 ### Added
 
 - Add `ReadAll`, which reads a whole object only when it fits a caller-chosen
