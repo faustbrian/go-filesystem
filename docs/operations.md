@@ -102,6 +102,14 @@ Temporary URLs are bearer credentials. Keep lifetimes short, avoid logging the
 URL, constrain response filename/content type, and deliver over TLS. They are
 unsupported outside S3/R2.
 
+`TemporaryUploadURL` signs a single PUT that the holder can send without
+credentials. It returns the method, URL and signed headers. The request accepts
+only a body of exactly the declared `ContentLength`, from 1 byte to 5 GiB, and
+the declared content type when one is set. It replaces any object at the path
+and can be replayed until it expires, so treat it like a write credential:
+keep lifetimes short, never log it, and validate the uploaded object before
+trusting it.
+
 ## Kubernetes
 
 Use workload identity where possible, mount SFTP keys read-only, and source FTP

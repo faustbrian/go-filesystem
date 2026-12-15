@@ -95,7 +95,8 @@ type RetryPolicy struct {
 }
 
 // WithRetry retries only Open, OpenRange, List, Stat, Checksum, TemporaryURL,
-// and Visibility calls. Mutating operations and reads on a returned stream are
+// TemporaryUploadURL and Visibility calls. Signing an upload does not write, so
+// it is retried; mutating operations and reads on a returned stream are
 // never replayed. Checksum may include a complete read/Close when WithChecksums
 // is enabled, so a classified read/close failure can restart the whole digest.
 func WithRetry(policy RetryPolicy) Option {
@@ -194,7 +195,8 @@ func (a *Adapter) Capabilities() filesystem.CapabilitySet {
 				filesystem.CapabilityMove,
 				filesystem.CapabilityMetadata,
 				filesystem.CapabilityVisibility,
-				filesystem.CapabilityMultipart:
+				filesystem.CapabilityMultipart,
+				filesystem.CapabilityTemporaryUploadURL:
 			case filesystem.CapabilityRead, filesystem.CapabilityList, filesystem.CapabilityStat,
 				filesystem.CapabilityRangeRead, filesystem.CapabilityChecksum, filesystem.CapabilityTemporaryURL:
 				fallthrough
@@ -377,6 +379,26 @@ func (a *Adapter) TemporaryURL(ctx context.Context, path filesystem.Path, lifeti
 		}
 		return retryCall(ctx, a.retry, func() (string, error) {
 			return signer.TemporaryURL(ctx, a.internal(path), lifetime, options)
+		})
+	})
+}
+
+// TemporaryUploadURL signs an upload for a prefixed object when the backend
+// supports it. Read-only decorators reject it because the request writes.
+func (a *Adapter) TemporaryUploadURL(ctx context.Context, path filesystem.Path, lifetime time.Duration, options filesystem.TemporaryUploadURLOptions) (filesystem.TemporaryUploadRequest, error) {
+	return observeCall(a.observer, filesystem.OperationTemporaryUploadURL, path, filesystem.Path{}, func() (filesystem.TemporaryUploadRequest, error) {
+		if a.readOnly {
+			return filesystem.TemporaryUploadRequest{}, a.unsupported(filesystem.CapabilityTemporaryUploadURL, filesystem.OperationTemporaryUploadURL)
+		}
+		if path.IsRoot() {
+			return filesystem.TemporaryUploadRequest{}, fmt.Errorf("%w: object path is root", filesystem.ErrInvalidPath)
+		}
+		signer, supported := a.backend.(filesystem.TemporaryUploadURLer)
+		if !supported {
+			return filesystem.TemporaryUploadRequest{}, filesystem.Unsupported("decorator", filesystem.CapabilityTemporaryUploadURL, filesystem.OperationTemporaryUploadURL)
+		}
+		return retryCall(ctx, a.retry, func() (filesystem.TemporaryUploadRequest, error) {
+			return signer.TemporaryUploadURL(ctx, a.internal(path), lifetime, options)
 		})
 	})
 }

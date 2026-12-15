@@ -3,6 +3,7 @@ package filesystem
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 )
 
 var (
@@ -12,10 +13,12 @@ var (
 	// ErrUnsupportedCapability means an adapter cannot safely provide an
 	// operation with its documented semantics.
 	ErrUnsupportedCapability = errors.New("unsupported filesystem capability")
-	// ErrNotFound means the requested logical path does not exist.
-	ErrNotFound = errors.New("filesystem path not found")
+	// ErrNotFound means the requested logical path does not exist. errors.Is
+	// also reports it as fs.ErrNotExist.
+	ErrNotFound error = &standardError{message: "filesystem path not found", standard: fs.ErrNotExist}
 	// ErrAlreadyExists means an operation required an absent destination.
-	ErrAlreadyExists = errors.New("filesystem path already exists")
+	// errors.Is also reports it as fs.ErrExist.
+	ErrAlreadyExists error = &standardError{message: "filesystem path already exists", standard: fs.ErrExist}
 	// ErrInvalidRange means a byte range is malformed or unsatisfiable.
 	ErrInvalidRange = errors.New("invalid filesystem byte range")
 	// ErrPreconditionFailed means a conditional request was not satisfied.
@@ -53,6 +56,8 @@ const (
 	OperationChecksum Operation = "checksum"
 	// OperationTemporaryURL signs a temporary read URL.
 	OperationTemporaryURL Operation = "temporary-url"
+	// OperationTemporaryUploadURL signs a temporary upload request.
+	OperationTemporaryUploadURL Operation = "temporary-upload-url"
 	// OperationVisibility reads object visibility.
 	OperationVisibility Operation = "visibility"
 	// OperationSetVisibility changes object visibility.
@@ -92,4 +97,22 @@ func Unsupported(adapter string, capability Capability, operation Operation) err
 		Capability: capability,
 		Operation:  operation,
 	}
+}
+
+// standardError is a sentinel that also matches its io/fs equivalent, so
+// callers written against the standard library classify it without importing
+// this package.
+type standardError struct {
+	message  string
+	standard error
+}
+
+// Error implements error.
+func (e *standardError) Error() string {
+	return e.message
+}
+
+// Is reports whether target is the matching io/fs sentinel.
+func (e *standardError) Is(target error) bool {
+	return target == e.standard
 }

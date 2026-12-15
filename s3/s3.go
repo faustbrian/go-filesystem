@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"mime"
+	"net/http"
 	"net/url"
 	"slices"
 	"strings"
@@ -30,8 +31,10 @@ import (
 
 const (
 	maximumTemporaryURLLifetime = 7 * 24 * time.Hour
-	defaultMaxMetadataEntries   = 128
-	defaultMaxMetadataBytes     = int64(64 * 1024)
+	// maximumSingleUploadSize is the largest object one PUT request may carry.
+	maximumSingleUploadSize   = int64(5 * 1024 * 1024 * 1024)
+	defaultMaxMetadataEntries = 128
+	defaultMaxMetadataBytes   = int64(64 * 1024)
 )
 
 type objectClient interface {
@@ -48,6 +51,7 @@ type uploadClient interface {
 
 type presignClient interface {
 	PresignGetObject(context.Context, *awss3.GetObjectInput, ...func(*awss3.PresignOptions)) (*v4.PresignedHTTPRequest, error)
+	PresignPutObject(context.Context, *awss3.PutObjectInput, ...func(*awss3.PresignOptions)) (*v4.PresignedHTTPRequest, error)
 }
 
 // Option configures an Adapter.
@@ -217,6 +221,7 @@ func newAdapter(client objectClient, uploader uploadClient, presigner presignCli
 			filesystem.CapabilityRangeRead,
 			filesystem.CapabilityMetadata,
 			filesystem.CapabilityTemporaryURL,
+			filesystem.CapabilityTemporaryUploadURL,
 			filesystem.CapabilityMultipart,
 		),
 	}, nil
@@ -483,6 +488,52 @@ func (a *Adapter) TemporaryURL(ctx context.Context, logicalPath filesystem.Path,
 		return "", mapError(logicalPath, err)
 	}
 	return request.URL, nil
+}
+
+// TemporaryUploadURL signs a PutObject request for a positive lifetime of at
+// most seven days. The request accepts exactly options.ContentLength bytes, at
+// most 5 GiB, and replaces any existing object. The request is sensitive bearer
+// data; signing does not establish write access or availability through that
+// lifetime, especially with shorter credential expiry.
+func (a *Adapter) TemporaryUploadURL(ctx context.Context, logicalPath filesystem.Path, lifetime time.Duration, options filesystem.TemporaryUploadURLOptions) (filesystem.TemporaryUploadRequest, error) {
+	if logicalPath.IsRoot() {
+		return filesystem.TemporaryUploadRequest{}, fmt.Errorf("%w: object path is root", filesystem.ErrInvalidPath)
+	}
+	if !validTemporaryURLLifetime(lifetime) {
+		return filesystem.TemporaryUploadRequest{}, fmt.Errorf("%s: temporary upload URL lifetime must be between 1ns and %s", a.adapterName, maximumTemporaryURLLifetime)
+	}
+	if options.ContentLength <= 0 || options.ContentLength > maximumSingleUploadSize {
+		return filesystem.TemporaryUploadRequest{}, fmt.Errorf(
+			"%s: temporary upload content length must be between 1 and %d bytes, got %d",
+			a.adapterName,
+			maximumSingleUploadSize,
+			options.ContentLength,
+		)
+	}
+	if containsControl(options.ContentType) {
+		return filesystem.TemporaryUploadRequest{}, fmt.Errorf("%s: upload content type contains a control character", a.adapterName)
+	}
+	request, err := a.presigner.PresignPutObject(ctx, &awss3.PutObjectInput{
+		Bucket:        aws.String(a.bucket),
+		Key:           aws.String(a.key(logicalPath)),
+		ContentLength: aws.Int64(options.ContentLength),
+		ContentType:   optionalString(options.ContentType),
+	}, func(configuration *awss3.PresignOptions) {
+		configuration.Expires = lifetime
+	})
+	if err != nil {
+		return filesystem.TemporaryUploadRequest{}, mapError(logicalPath, err)
+	}
+	header := request.SignedHeader.Clone()
+	if header == nil {
+		header = http.Header{}
+	}
+	header.Del("Host")
+	return filesystem.TemporaryUploadRequest{
+		Method: request.Method,
+		URL:    request.URL,
+		Header: header,
+	}, nil
 }
 
 // Visibility returns a typed unsupported error. S3 ACL support depends on

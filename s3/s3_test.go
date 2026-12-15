@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"net/url"
 	"sort"
 	"strconv"
@@ -183,6 +184,7 @@ func TestCapabilitiesExposeObjectStoreGuarantees(t *testing.T) {
 		filesystem.CapabilityRangeRead,
 		filesystem.CapabilityMetadata,
 		filesystem.CapabilityTemporaryURL,
+		filesystem.CapabilityTemporaryUploadURL,
 		filesystem.CapabilityMultipart,
 	} {
 		if !adapter.Capabilities().Supports(capability) {
@@ -232,6 +234,7 @@ type fakeBackend struct {
 	copyErr                    error
 	listErr                    error
 	presignErr                 error
+	presignPut                 *awss3.PutObjectInput
 	listOutputs                []*awss3.ListObjectsV2Output
 	listCalls                  int
 }
@@ -420,6 +423,22 @@ func (f *fakeBackend) PresignGetObject(_ context.Context, input *awss3.GetObject
 	f.responseContentDisposition = aws.ToString(input.ResponseContentDisposition)
 	f.responseContentType = aws.ToString(input.ResponseContentType)
 	return &v4.PresignedHTTPRequest{URL: "https://signed.example/" + f.presignKey}, nil
+}
+
+func (f *fakeBackend) PresignPutObject(_ context.Context, input *awss3.PutObjectInput, options ...func(*awss3.PresignOptions)) (*v4.PresignedHTTPRequest, error) {
+	if f.presignErr != nil {
+		return nil, f.presignErr
+	}
+	configuration := awss3.PresignOptions{}
+	for _, option := range options {
+		option(&configuration)
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.presignExpiry = configuration.Expires
+	f.presignKey = aws.ToString(input.Key)
+	f.presignPut = input
+	return &v4.PresignedHTTPRequest{Method: http.MethodPut, URL: "https://signed.example/" + f.presignKey}, nil
 }
 
 func cloneStringMap(source map[string]string) map[string]string {

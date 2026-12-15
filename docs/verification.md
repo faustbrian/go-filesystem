@@ -19,7 +19,7 @@ implementation is supplied by the pinned tool.
 |---|---|---|---|
 | Memory | `memory.TestConformance` | In-process store | cancellation, metadata copying, concurrent streams |
 | Local | `local.TestConformance` | `os.Root` and host filesystem | symlink-swap containment, permissions, atomic rename cleanup, concurrent readers/writers |
-| S3 | `s3.TestConformance` | explicitly configured S3-compatible service | pagination, conditional writes, metadata limits, temporary URLs, multipart abort |
+| S3 | `s3.TestConformance` | explicitly configured S3-compatible service | pagination, conditional writes, metadata limits, temporary read and upload URLs, multipart abort |
 | R2 | shared S3 transport suite | explicitly configured S3-compatible service through the R2 constructor | `auto` region, endpoint validation, R2 profile, multipart abort |
 | SFTP | `sftp.TestConformance` | in-process SSH and SFTP server | host keys, authentication, reconnect, POSIX rename negotiation |
 | FTP | `ftp.TestConformance` | independent in-process FTP server | passive/active plaintext transfers, reconnect, legacy listings, authoritative machine-stat errors |

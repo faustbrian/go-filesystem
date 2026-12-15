@@ -3,6 +3,7 @@ package filesystem
 import (
 	"context"
 	"io"
+	"net/http"
 	"time"
 )
 
@@ -97,6 +98,16 @@ type TemporaryURLer interface {
 	TemporaryURL(context.Context, Path, time.Duration, TemporaryURLOptions) (string, error)
 }
 
+// TemporaryUploadURLer signs a time-limited request that uploads one object
+// where the backend supports it.
+type TemporaryUploadURLer interface {
+	// TemporaryUploadURL returns sensitive bearer data; keep it out of logs. The
+	// request replaces the object at the path and accepts only a body of exactly
+	// the declared ContentLength. Signing success does not prove access, and the
+	// adapter cannot revoke, observe or bound the number of uses before expiry.
+	TemporaryUploadURL(context.Context, Path, time.Duration, TemporaryUploadURLOptions) (TemporaryUploadRequest, error)
+}
+
 // VisibilityManager reads and changes coarse object visibility.
 type VisibilityManager interface {
 	// Visibility retrieves supported coarse backend policy, not effective access
@@ -156,6 +167,28 @@ type TemporaryURLOptions struct {
 	DownloadName string
 	// ContentType requests a response content type.
 	ContentType string
+}
+
+// TemporaryUploadURLOptions declares the body that a signed upload accepts.
+type TemporaryUploadURLOptions struct {
+	// ContentLength is the exact body size in bytes. It is required and must be
+	// positive; adapters also reject sizes above their single-request limit.
+	ContentLength int64
+	// ContentType, when set, is signed and must be sent unchanged.
+	ContentType string
+}
+
+// TemporaryUploadRequest is a signed upload the holder can send without
+// credentials. Every field is sensitive bearer data.
+type TemporaryUploadRequest struct {
+	// Method is the HTTP method to send, such as PUT.
+	Method string
+	// URL is the signed request URL.
+	URL string
+	// Header holds signed headers the request must carry unchanged. HTTP
+	// clients derive Host from URL and Content-Length from the body, so a body
+	// of exactly the declared size satisfies those entries.
+	Header http.Header
 }
 
 // EntryKind distinguishes objects from logical directories.
