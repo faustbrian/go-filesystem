@@ -32,7 +32,9 @@ import (
 const (
 	maximumTemporaryURLLifetime = 7 * 24 * time.Hour
 	// maximumSingleUploadSize is the largest object one PUT request may carry.
-	maximumSingleUploadSize   = int64(5 * 1024 * 1024 * 1024)
+	maximumSingleUploadSize = int64(5 * 1024 * 1024 * 1024)
+	// defaultUploadContentType is signed when a caller declares no type.
+	defaultUploadContentType  = "application/octet-stream"
 	defaultMaxMetadataEntries = 128
 	defaultMaxMetadataBytes   = int64(64 * 1024)
 )
@@ -492,7 +494,8 @@ func (a *Adapter) TemporaryURL(ctx context.Context, logicalPath filesystem.Path,
 
 // TemporaryUploadURL signs a PutObject request for a positive lifetime of at
 // most seven days. The request accepts exactly options.ContentLength bytes, at
-// most 5 GiB, and replaces any existing object. The request is sensitive bearer
+// most 5 GiB, and replaces any existing object. The content type is always
+// signed, defaulting to application/octet-stream. The request is sensitive bearer
 // data; signing does not establish write access or availability through that
 // lifetime, especially with shorter credential expiry.
 func (a *Adapter) TemporaryUploadURL(ctx context.Context, logicalPath filesystem.Path, lifetime time.Duration, options filesystem.TemporaryUploadURLOptions) (filesystem.TemporaryUploadRequest, error) {
@@ -513,11 +516,17 @@ func (a *Adapter) TemporaryUploadURL(ctx context.Context, logicalPath filesystem
 	if containsControl(options.ContentType) {
 		return filesystem.TemporaryUploadRequest{}, fmt.Errorf("%s: upload content type contains a control character", a.adapterName)
 	}
+	// An unsigned content type would let the URL holder choose how the stored
+	// object is later served, such as text/html, so the default is signed too.
+	contentType := options.ContentType
+	if contentType == "" {
+		contentType = defaultUploadContentType
+	}
 	request, err := a.presigner.PresignPutObject(ctx, &awss3.PutObjectInput{
 		Bucket:        aws.String(a.bucket),
 		Key:           aws.String(a.key(logicalPath)),
 		ContentLength: aws.Int64(options.ContentLength),
-		ContentType:   optionalString(options.ContentType),
+		ContentType:   aws.String(contentType),
 	}, func(configuration *awss3.PresignOptions) {
 		configuration.Expires = lifetime
 	})

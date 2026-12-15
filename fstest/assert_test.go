@@ -53,6 +53,7 @@ func TestAssertionsFailForMismatchedState(t *testing.T) {
 		"missing on other error":     {assert: func(tb testing.TB) { filesystemtest.AssertMissing(tb, broken, present) }, want: "permission denied"},
 		"contents differ":            {assert: func(tb testing.TB) { filesystemtest.AssertContents(tb, store, present, []byte("expect")) }, want: `contents = "actual"`},
 		"contents shorter than want": {assert: func(tb testing.TB) { filesystemtest.AssertContents(tb, store, present, []byte("actual!")) }, want: "contents"},
+		"contents one byte larger":   {assert: func(tb testing.TB) { filesystemtest.AssertContents(tb, store, present, []byte("actua")) }, want: "larger than the expected 5 bytes"},
 		"contents larger than want":  {assert: func(tb testing.TB) { filesystemtest.AssertContents(tb, store, present, []byte("act")) }, want: "larger than the expected 3 bytes"},
 		"contents on missing":        {assert: func(tb testing.TB) { filesystemtest.AssertContents(tb, store, missing, []byte("x")) }, want: "read"},
 	}

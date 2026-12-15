@@ -105,7 +105,10 @@ unsupported outside S3/R2.
 `TemporaryUploadURL` signs a single PUT that the holder can send without
 credentials. It returns the method, URL and signed headers. The request accepts
 only a body of exactly the declared `ContentLength`, from 1 byte to 5 GiB, and
-the declared content type when one is set. It replaces any object at the path
+the signed content type, which defaults to `application/octet-stream` so the
+holder cannot choose how the object is later served. Content-Disposition,
+Content-Encoding and Cache-Control remain unsigned, so the holder can set
+them; R2's handling of them is unverified. It replaces any object at the path
 and can be replayed until it expires, so treat it like a write credential:
 keep lifetimes short, never log it, and validate the uploaded object before
 trusting it.

@@ -34,7 +34,7 @@ func AssertMissing(t testing.TB, adapter filesystem.Statter, path filesystem.Pat
 // len(want)+1 bytes, so a larger object fails without being buffered in full.
 func AssertContents(t testing.TB, adapter filesystem.Reader, path filesystem.Path, want []byte) {
 	t.Helper()
-	got, err := filesystem.ReadAll(context.Background(), adapter, path, int64(len(want))+1)
+	got, err := filesystem.ReadAll(context.Background(), adapter, path, max(int64(len(want)), 1))
 	if errors.Is(err, filesystem.ErrResourceLimit) {
 		t.Fatalf("fstest: %q is larger than the expected %d bytes", path, len(want))
 	}

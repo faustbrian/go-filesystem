@@ -12,7 +12,8 @@ format follows Keep a Changelog and the project uses Semantic Versioning.
   byte past the limit, and `WriteBytes`, which publishes a byte slice.
 - Add the `TemporaryUploadURLer` capability and
   `CapabilityTemporaryUploadURL`. S3 and R2 sign a PUT that accepts exactly
-  the declared content length, up to 5 GiB, and return its method, URL and
+  the declared content length, up to 5 GiB, and a signed content type that
+  defaults to `application/octet-stream`, and return its method, URL and
   signed headers. Decorators forward it under their prefix; `ReadOnly`
   rejects it and removes the capability.
 - Add `fstest.AssertExists`, `AssertMissing` and `AssertContents`, and check

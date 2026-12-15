@@ -116,6 +116,33 @@ func testTemporaryUploadURL(t *testing.T, client *awss3.Client, bucket string) {
 	if metadata.Size != int64(len(content)) || metadata.ContentType != "application/octet-stream" {
 		t.Fatalf("Stat() = size %d, type %q", metadata.Size, metadata.ContentType)
 	}
+
+	// Without a declared type the default is signed, so the holder cannot
+	// store the object as another type.
+	untyped := filesystem.MustParsePath("inbox/untyped.bin")
+	request, err = adapter.TemporaryUploadURL(ctx, untyped, 5*time.Minute, filesystem.TemporaryUploadURLOptions{
+		ContentLength: int64(len(content)),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	overridden := request
+	overridden.Header = request.Header.Clone()
+	overridden.Header.Set("Content-Type", "text/html")
+	if status := sendUpload(t, overridden, content); status >= 200 && status < 300 {
+		t.Fatalf("PUT with an unsigned content type = %d, want rejection", status)
+	}
+	fstest.AssertMissing(t, adapter, untyped)
+	if status := sendUpload(t, request, content); status != http.StatusOK {
+		t.Fatalf("PUT with the signed default type = %d, want 200", status)
+	}
+	metadata, err = adapter.Stat(ctx, untyped)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if metadata.ContentType != "application/octet-stream" {
+		t.Fatalf("Stat() type = %q, want application/octet-stream", metadata.ContentType)
+	}
 }
 
 func sendUpload(t *testing.T, signed filesystem.TemporaryUploadRequest, body []byte) int {

@@ -52,8 +52,8 @@ func TestTemporaryUploadURLSignsDeclaredPut(t *testing.T) {
 	); err != nil {
 		t.Fatal(err)
 	}
-	if backend.presignPut.ContentType != nil {
-		t.Fatalf("unset content type signed as %q", aws.ToString(backend.presignPut.ContentType))
+	if got := aws.ToString(backend.presignPut.ContentType); got != "application/octet-stream" {
+		t.Fatalf("unset content type signed as %q, want application/octet-stream", got)
 	}
 }
 

@@ -174,7 +174,9 @@ type TemporaryUploadURLOptions struct {
 	// ContentLength is the exact body size in bytes. It is required and must be
 	// positive; adapters also reject sizes above their single-request limit.
 	ContentLength int64
-	// ContentType, when set, is signed and must be sent unchanged.
+	// ContentType is signed and must be sent unchanged. Adapters sign
+	// application/octet-stream when it is empty, so the URL holder cannot
+	// choose how the stored object is later served.
 	ContentType string
 }
 
