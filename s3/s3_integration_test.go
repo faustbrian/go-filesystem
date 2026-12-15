@@ -1,10 +1,12 @@
 package s3_test
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"sync/atomic"
 	"testing"
@@ -72,6 +74,96 @@ func TestCompatibleServiceConformance(t *testing.T) {
 	t.Run("multipart cleanup", func(t *testing.T) {
 		testMultipartLifecycle(t, client, bucket, "s3-multipart")
 	})
+	t.Run("temporary upload URL", func(t *testing.T) {
+		testTemporaryUploadURL(t, client, bucket)
+	})
+}
+
+// testTemporaryUploadURL proves the service accepts a signed PUT of exactly
+// the declared size and rejects other sizes without writing.
+func testTemporaryUploadURL(t *testing.T, client *awss3.Client, bucket string) {
+	t.Helper()
+	adapter, err := filesystemS3.New(client, bucket, filesystemS3.WithPrefix("presigned-upload"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	content := bytes.Repeat([]byte("upload!"), 1500)
+	path := filesystem.MustParsePath("inbox/declared.bin")
+	request, err := adapter.TemporaryUploadURL(ctx, path, 5*time.Minute, filesystem.TemporaryUploadURLOptions{
+		ContentLength: int64(len(content)),
+		ContentType:   "application/octet-stream",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, wrong := range [][]byte{content[:len(content)-1], append(append([]byte{}, content...), 'x')} {
+		if status := sendUpload(t, request, wrong); status >= 200 && status < 300 {
+			t.Fatalf("PUT of %d bytes with %d declared = %d, want rejection", len(wrong), len(content), status)
+		}
+		fstest.AssertMissing(t, adapter, path)
+	}
+
+	if status := sendUpload(t, request, content); status != http.StatusOK {
+		t.Fatalf("PUT of declared size = %d, want 200", status)
+	}
+	fstest.AssertContents(t, adapter, path, content)
+	metadata, err := adapter.Stat(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if metadata.Size != int64(len(content)) || metadata.ContentType != "application/octet-stream" {
+		t.Fatalf("Stat() = size %d, type %q", metadata.Size, metadata.ContentType)
+	}
+
+	// Without a declared type the default is signed, so the holder cannot
+	// store the object as another type.
+	untyped := filesystem.MustParsePath("inbox/untyped.bin")
+	request, err = adapter.TemporaryUploadURL(ctx, untyped, 5*time.Minute, filesystem.TemporaryUploadURLOptions{
+		ContentLength: int64(len(content)),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	overridden := request
+	overridden.Header = request.Header.Clone()
+	overridden.Header.Set("Content-Type", "text/html")
+	if status := sendUpload(t, overridden, content); status >= 200 && status < 300 {
+		t.Fatalf("PUT with an unsigned content type = %d, want rejection", status)
+	}
+	fstest.AssertMissing(t, adapter, untyped)
+	if status := sendUpload(t, request, content); status != http.StatusOK {
+		t.Fatalf("PUT with the signed default type = %d, want 200", status)
+	}
+	metadata, err = adapter.Stat(ctx, untyped)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if metadata.ContentType != "application/octet-stream" {
+		t.Fatalf("Stat() type = %q, want application/octet-stream", metadata.ContentType)
+	}
+}
+
+func sendUpload(t *testing.T, signed filesystem.TemporaryUploadRequest, body []byte) int {
+	t.Helper()
+	request, err := http.NewRequestWithContext(context.Background(), signed.Method, signed.URL, bytes.NewReader(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, values := range signed.Header {
+		for _, value := range values {
+			request.Header.Add(name, value)
+		}
+	}
+	request.ContentLength = int64(len(body))
+	response, err := http.DefaultClient.Do(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = response.Body.Close() }()
+	_, _ = io.Copy(io.Discard, io.LimitReader(response.Body, 1<<16))
+	return response.StatusCode
 }
 
 func testMultipartLifecycle(t *testing.T, client *awss3.Client, bucket, prefix string) {

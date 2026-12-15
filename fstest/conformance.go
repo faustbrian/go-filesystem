@@ -1,13 +1,10 @@
-// Package fstest provides selected capability conformance tests and fault seams.
-// Factories own isolated resources and cleanup; passing the portable suite is
-// not live-service qualification, containment, crash-durability or full protocol
-// conformance. TCP proxy helpers start caller-owned listeners/worker goroutines.
 package fstest
 
 import (
 	"context"
 	"errors"
 	"io"
+	"io/fs"
 	"strings"
 	"testing"
 
@@ -251,6 +248,23 @@ func TestFilesystem(t *testing.T, factory Factory) {
 		if _, err := adapter.Open(context.Background(), listedPath); !errors.Is(err, filesystem.ErrNotFound) {
 			t.Fatalf("Open(deleted) error = %v, want ErrNotFound", err)
 		}
+	})
+
+	t.Run("missing paths match fs.ErrNotExist", func(t *testing.T) {
+		adapter := factory(t)
+		missing := filesystem.MustParsePath("absent/never-written.txt")
+		if _, err := adapter.Open(context.Background(), missing); !errors.Is(err, fs.ErrNotExist) || !errors.Is(err, filesystem.ErrNotFound) {
+			t.Fatalf("Open(missing) error = %v, want ErrNotFound and fs.ErrNotExist", err)
+		}
+		if _, err := adapter.Stat(context.Background(), missing); !errors.Is(err, fs.ErrNotExist) || !errors.Is(err, filesystem.ErrNotFound) {
+			t.Fatalf("Stat(missing) error = %v, want ErrNotFound and fs.ErrNotExist", err)
+		}
+		AssertMissing(t, adapter, missing)
+		if _, err := filesystem.WriteBytes(context.Background(), adapter, missing, []byte("now present"), filesystem.WriteOptions{}); err != nil {
+			t.Fatal(err)
+		}
+		AssertExists(t, adapter, missing)
+		AssertContents(t, adapter, missing, []byte("now present"))
 	})
 
 	t.Run("metadata checksum and visibility", func(t *testing.T) {

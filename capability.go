@@ -30,6 +30,8 @@ const (
 	CapabilityChecksum Capability = "checksum"
 	// CapabilityTemporaryURL signs time-limited read URLs.
 	CapabilityTemporaryURL Capability = "temporary-url"
+	// CapabilityTemporaryUploadURL signs time-limited single-request uploads.
+	CapabilityTemporaryUploadURL Capability = "temporary-upload-url"
 	// CapabilityVisibility reads and changes coarse object visibility.
 	CapabilityVisibility Capability = "visibility"
 	// CapabilityMultipart uses multipart publication under provider/SDK policy.
@@ -39,20 +41,21 @@ const (
 )
 
 var knownCapabilities = map[Capability]struct{}{
-	CapabilityRead:           {},
-	CapabilityWrite:          {},
-	CapabilityDelete:         {},
-	CapabilityList:           {},
-	CapabilityStat:           {},
-	CapabilityCopy:           {},
-	CapabilityMove:           {},
-	CapabilityRangeRead:      {},
-	CapabilityMetadata:       {},
-	CapabilityChecksum:       {},
-	CapabilityTemporaryURL:   {},
-	CapabilityVisibility:     {},
-	CapabilityMultipart:      {},
-	CapabilityStreamingWrite: {},
+	CapabilityRead:               {},
+	CapabilityWrite:              {},
+	CapabilityDelete:             {},
+	CapabilityList:               {},
+	CapabilityStat:               {},
+	CapabilityCopy:               {},
+	CapabilityMove:               {},
+	CapabilityRangeRead:          {},
+	CapabilityMetadata:           {},
+	CapabilityChecksum:           {},
+	CapabilityTemporaryURL:       {},
+	CapabilityTemporaryUploadURL: {},
+	CapabilityVisibility:         {},
+	CapabilityMultipart:          {},
+	CapabilityStreamingWrite:     {},
 }
 
 // CapabilitySet is an immutable collection of supported capabilities. Its zero

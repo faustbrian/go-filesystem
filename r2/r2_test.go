@@ -148,6 +148,7 @@ func TestCapabilitiesExposeR2Differences(t *testing.T) {
 		filesystem.CapabilityMetadata,
 		filesystem.CapabilityMultipart,
 		filesystem.CapabilityTemporaryURL,
+		filesystem.CapabilityTemporaryUploadURL,
 	} {
 		if !adapter.Capabilities().Supports(capability) {
 			t.Errorf("Capabilities().Supports(%q) = false", capability)

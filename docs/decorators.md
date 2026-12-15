@@ -26,8 +26,9 @@ so credentials should still be scoped to the smallest backend namespace.
 ## Read-only access
 
 `ReadOnly` returns typed unsupported-capability errors for write, streaming
-write, delete, copy, move, metadata mutation, and visibility mutation. It
-removes those capabilities, plus multipart upload, from `Capabilities()`.
+write, delete, copy, move, metadata mutation, visibility mutation, and
+temporary upload URLs, because a signed upload writes. It removes those
+capabilities, plus multipart upload, from `Capabilities()`.
 Metadata and visibility are compound read/write contracts in the initial API,
 so their capability flags are removed even though ordinary `Stat` results may
 still contain metadata fields.
@@ -56,7 +57,8 @@ store, err := decorator.New(backend, decorator.WithRetry(decorator.RetryPolicy{
 ```
 
 Calls to `Open`, `OpenRange`, `List`, `Stat`, `Checksum`, `TemporaryURL`,
-and `Visibility` can be retried. Stream reads after a successful open and
+`TemporaryUploadURL`, and `Visibility` can be retried. Signing an upload
+request does not write, so retrying it cannot duplicate an object. Stream reads after a successful open and
 every mutation are never replayed. A retryable `Checksum` failure can restart
 a complete checksum read and close, including `WithChecksums`. Context
 cancellation and deadlines always stop retrying. Classifier and backoff

@@ -91,6 +91,17 @@ func main() {
 }
 ```
 
+`filesystem.ReadAll` reads a whole object only when it fits a caller-chosen
+limit, failing with `filesystem.ErrResourceLimit` after at most one extra byte,
+and `filesystem.WriteBytes` publishes a byte slice:
+
+```go
+data, err := filesystem.ReadAll(ctx, store, path, 1<<20)
+if errors.Is(err, fs.ErrNotExist) {
+    // filesystem.ErrNotFound also matches fs.ErrNotExist.
+}
+```
+
 Consumers depend on the smallest interface they need:
 
 ```go
@@ -130,7 +141,7 @@ wraps `filesystem.ErrUnsupportedCapability`.
 | [`r2`](https://pkg.go.dev/github.com/faustbrian/go-filesystem/v2/r2) | Load and validate Cloudflare R2 configuration with R2-specific transport semantics. |
 | [`sftp`](https://pkg.go.dev/github.com/faustbrian/go-filesystem/v2/sftp) | Acquire bounded SFTP access with explicit authentication, host verification, and session ownership. |
 | [`ftp`](https://pkg.go.dev/github.com/faustbrian/go-filesystem/v2/ftp) | Acquire bounded plaintext FTP access only after an explicit security opt-in. |
-| [`fstest`](https://pkg.go.dev/github.com/faustbrian/go-filesystem/v2/fstest) | Test adapter conformance and deterministic stream, iterator, and transport faults; close every started TCP fault proxy. |
+| [`fstest`](https://pkg.go.dev/github.com/faustbrian/go-filesystem/v2/fstest) | Test adapter conformance, assert stored objects, and inject deterministic stream, iterator, and transport faults; close every started TCP fault proxy. |
 
 All packages are part of the single
 `github.com/faustbrian/go-filesystem/v2` module; there are no releasable nested

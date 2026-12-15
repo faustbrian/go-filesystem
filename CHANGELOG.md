@@ -5,7 +5,27 @@ format follows Keep a Changelog and the project uses Semantic Versioning.
 
 ## Unreleased
 
+### Added
+
+- Add `ReadAll`, which reads a whole object only when it fits a caller-chosen
+  limit and otherwise fails with `ErrResourceLimit` after reading at most one
+  byte past the limit, and `WriteBytes`, which publishes a byte slice.
+- Add the `TemporaryUploadURLer` capability and
+  `CapabilityTemporaryUploadURL`. S3 and R2 sign a PUT that accepts exactly
+  the declared content length, up to 5 GiB, and a signed content type that
+  defaults to `application/octet-stream`, and return its method, URL and
+  signed headers. Decorators forward it under their prefix; `ReadOnly`
+  rejects it and removes the capability.
+- Add `fstest.AssertExists`, `AssertMissing` and `AssertContents`, and check
+  in the conformance suite that a missing path matches `fs.ErrNotExist`.
+
 ### Changed
+
+- `ErrNotFound` now matches `fs.ErrNotExist`, and `ErrAlreadyExists` now
+  matches `fs.ErrExist`, under `errors.Is`. Code that tests errors from this
+  package against those `io/fs` sentinels now takes the not-found or
+  already-exists branch where it previously did not. Comparisons with
+  `ErrNotFound` and `ErrAlreadyExists` themselves are unchanged.
 
 - List every capability and `reflect.Kind` explicitly in the read-only and
   nil-dependency switches, and open the TCP fault proxy's sockets through

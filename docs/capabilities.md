@@ -19,6 +19,7 @@ server feature, and `-` means a typed unsupported-capability error.
 | User metadata | S | - | S | S | - | - |
 | Checksum | S | S | - | - | S | - |
 | Temporary URL | - | - | S | S | - | - |
+| Temporary upload URL | - | - | S | S | - | - |
 | Visibility | S | - | - | - | - | - |
 | Multipart upload | - | - | S | S | - | - |
 
