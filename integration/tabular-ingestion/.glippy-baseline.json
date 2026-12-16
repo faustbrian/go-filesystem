@@ -1,4 +1,12 @@
 {
   "schema_version": 2,
-  "entries": []
+  "entries": [
+    {
+      "rule_id": "context/no-stored-context",
+      "path": "composition.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "cf32a36435333a0d0aa3a41a6a93d0a1c444f8d6e0d06b6e929c28b593bc5812",
+      "count": 1
+    }
+  ]
 }
