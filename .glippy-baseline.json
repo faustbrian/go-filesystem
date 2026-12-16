@@ -2,6 +2,41 @@
   "schema_version": 2,
   "entries": [
     {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "capability.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "74afd285ac81f8cbcdc2a1acaa195a68ae928ab24ff27d8cc3b954d5d898b6e6",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "fstest/assert.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "4d39ddf378e383d4edad8166e849da38ca10d2207043538c0248d975058499f9",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "fstest/assert.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "6cc01c7fec75019634de2d48e12fd08e0bb4ca38661ff77534ebe017e28d3fd3",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "fstest/assert.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "cd1e47c4fd8c3083267c73a3c6a87df0b8147812ddf25abd8d778d98a9b85586",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "fstest/conformance.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "43e608dd8064b9e8b23272ade847bdceef575c3904e0f43fcf6f258e403cba5d",
+      "count": 29
+    },
+    {
       "rule_id": "resource-not-closed",
       "path": "fstest/conformance.go",
       "message_key": "resource-not-closed",
@@ -27,6 +62,34 @@
       "path": "fstest/fault_test.go",
       "message_key": "resource-not-closed",
       "source_fingerprint": "fc88676d3d0ffe4a4359862ddca95ec69c5c83c6da85ffe198bd1406dab5a62c",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "fstest/proxy.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "0634bf55a2996e2dff85f0d2427d4406672e1536875299d0f16fbbffb4106c4f",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "fstest/proxy.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "789d43a06d3fe788656e4251e02aca24b0c8b2cc0310cf47675cda281286ee9d",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-stored-context",
+      "path": "ftp/ftp.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "077b6c1ca40371e6cdf96440a954b6b3def969d80d16681c7aec36712b941ad4",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-stored-context",
+      "path": "ftp/ftp.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "66535a89bcbfb735901ec9e7f9bbde89a3aa5ede8ba8e7ada13a28ccd0f6b95e",
       "count": 1
     },
     {
@@ -65,10 +128,45 @@
       "count": 1
     },
     {
+      "rule_id": "context/no-stored-context",
+      "path": "internal/streamwriter/writer.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "2d03b488a5e833df3c59597a3d3c75c0111f234fbacf69b993659328b3920fa2",
+      "count": 1
+    },
+    {
       "rule_id": "resource-not-closed",
       "path": "internal/streamwriter/writer_test.go",
       "message_key": "resource-not-closed",
       "source_fingerprint": "20b2b93b09fdfe34fb85bac441a0e9a839a5b811504fbcf3bf049014eef112ab",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "iofs.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "b96d28997c3b7ce87e1d2d71304ce54aa0d385e29f6e32f59bc84c796bff7f32",
+      "count": 3
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "iofs.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "cf7dea45445f0b67fe54f0145a58968f2f835e18e36f03a5929a879de3ca969a",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "iofs.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "eafe58c40c1addd690c1ce7e6c3fc736dac4d9b67bc2cee6a56b108a8cef4142",
+      "count": 2
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "iofs.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "6e60fbbb504a7e4390021851e973ae992eaae97a50807d24618e553ca24fdc2b",
       "count": 1
     },
     {
@@ -83,6 +181,27 @@
       "path": "local/exclusive_create_test.go",
       "message_key": "resource-not-closed",
       "source_fingerprint": "50dd541c4abe7ff0b31418d8ee54d8e6396efeeed60c6c14a49e17a5c483c2ed",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "local/local.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "d051c73981e48b0cb0fd42065956dd0d3fd4899e83f08d12da53cee3f84be32f",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-stored-context",
+      "path": "local/local.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "66535a89bcbfb735901ec9e7f9bbde89a3aa5ede8ba8e7ada13a28ccd0f6b95e",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-stored-context",
+      "path": "local/local.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "fe829c22a7c3098dcae19331ed104b4bc0a1a3ccddf303c4dbaeee61313b1e91",
       "count": 1
     },
     {
@@ -160,6 +279,34 @@
       "path": "local/local_fault_test.go",
       "message_key": "resource-not-closed",
       "source_fingerprint": "bc3073c6b1a629bd83b3c3da55669dc25766c2f49f235e7c3ddd0fd2ee05e813",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-stored-context",
+      "path": "memory/memory.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "66535a89bcbfb735901ec9e7f9bbde89a3aa5ede8ba8e7ada13a28ccd0f6b95e",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "path.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "4ec62309607324bb5dee2a963ad03a00f4ad199cb00e2c0f41f03a0ba0ae142a",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-stored-context",
+      "path": "sftp/sftp.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "66535a89bcbfb735901ec9e7f9bbde89a3aa5ede8ba8e7ada13a28ccd0f6b95e",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-stored-context",
+      "path": "sftp/sftp.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "fe829c22a7c3098dcae19331ed104b4bc0a1a3ccddf303c4dbaeee61313b1e91",
       "count": 1
     },
     {
