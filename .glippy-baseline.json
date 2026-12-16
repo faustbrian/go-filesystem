@@ -1,0 +1,243 @@
+{
+  "schema_version": 2,
+  "entries": [
+    {
+      "rule_id": "resource-not-closed",
+      "path": "fstest/conformance.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "4a21225c22b3141c45c8975f05829bea43cfa4c9cd34330c061623a9db67e5b3",
+      "count": 1
+    },
+    {
+      "rule_id": "lock-held-across-blocking-call",
+      "path": "fstest/fault.go",
+      "message_key": "lock-held-across-blocking-call",
+      "source_fingerprint": "d8e75933c9b9033ec7d51415e825eacf9825e61b9ba8be506d61face1e679fcc",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "fstest/fault_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "ac93a763ed268af036a0183e732cc92f0f29beb3c2623ff54145caea5fa37978",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "fstest/fault_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "fc88676d3d0ffe4a4359862ddca95ec69c5c83c6da85ffe198bd1406dab5a62c",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "ftp/ftp_edge_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "0852b3b1946e5bbccabeed0697707585fbe520e4bf1ef22835854638ee2fd428",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "ftp/ftp_edge_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "332ea601c9d8502e7326e0db069dbb7bb6faeaf3cbdccbddde69f2b932ab5f7a",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "ftp/ftp_edge_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "3ea3f29734da8e73e7bd2ac8984214f0728ec1eebf32d979bb18c6368ef9e28d",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "ftp/ftp_edge_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "c740c634636dd56501fa6109690ea1f0d0cbc1c22597b94f745443c96ce1c19e",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "ftp/subroot_security_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "223ac62626c8f3bfbf751ac14c733be2160b5c1a3e2b685e1d04714ac4e4e580",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "internal/streamwriter/writer_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "20b2b93b09fdfe34fb85bac441a0e9a839a5b811504fbcf3bf049014eef112ab",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "iofs_edge_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "4ffc0803437d53e953d2a560f33261ed4e8c284f67d7131c9db1fce02fa2262d",
+      "count": 2
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "local/exclusive_create_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "50dd541c4abe7ff0b31418d8ee54d8e6396efeeed60c6c14a49e17a5c483c2ed",
+      "count": 1
+    },
+    {
+      "rule_id": "missing-enum-switch-case",
+      "path": "local/local.go",
+      "message_key": "missing-cases",
+      "source_fingerprint": "797ead8ab95769ec2005358b03e933ec79db9f4c16df0b3bf5da144b0865867b",
+      "count": 1
+    },
+    {
+      "rule_id": "unwrapped-error-format",
+      "path": "local/local_concurrency_test.go",
+      "message_key": "unwrapped-error",
+      "source_fingerprint": "4a06b509039aadc96261d07dc414c8991820ca7fed268d02a6ff3f6e1cd35b80",
+      "count": 1
+    },
+    {
+      "rule_id": "unwrapped-error-format",
+      "path": "local/local_concurrency_test.go",
+      "message_key": "unwrapped-error",
+      "source_fingerprint": "884170be1fa75b9058ec29f6fe9b4f32f64456e552f4861013cd240266dbe365",
+      "count": 1
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "local/local_edge_test.go",
+      "message_key": "nil-method-call",
+      "source_fingerprint": "014dae1ee71fd155eacb7d3cd1cdedb1f939c17e97b297781b86c5e420b5ee3b",
+      "count": 2
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "local/local_edge_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "f4bfba8f70c3a05debc4f0bcdbcd4449170f6765dd4be6d37b6de702b9adf89e",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "local/local_fault_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "136f19c6a028319f444ab48ce4628e3a75b7f3347f26c4da6a2182d4e61c385b",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "local/local_fault_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "17dd843a75a09534f18f5da6ceb07b93269a088177bcdb57d5bf01fbcdeeb4c5",
+      "count": 2
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "local/local_fault_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "5a3e3a16ad2c3c301820c6d4109e11951566f4b96cfb6cb983827e37583d06af",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "local/local_fault_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "a334818430e3c3f3284083e258db833464c7417946f40622694591b71c08bed0",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "local/local_fault_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "adc1d9c0019c28cf0c361dcfd7412577bb447fb9af30fe70aca37111ddd6cdfd",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "local/local_fault_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "bc3073c6b1a629bd83b3c3da55669dc25766c2f49f235e7c3ddd0fd2ee05e813",
+      "count": 1
+    },
+    {
+      "rule_id": "missing-enum-switch-case",
+      "path": "sftp/sftp.go",
+      "message_key": "missing-cases",
+      "source_fingerprint": "a3d32953fac4c70064f638bf46d6eb811a8cf217bd2003201dcb64b946f93b83",
+      "count": 1
+    },
+    {
+      "rule_id": "missing-enum-switch-case",
+      "path": "sftp/sftp.go",
+      "message_key": "missing-cases",
+      "source_fingerprint": "f6ad97891345375fca4c03029e407e69eee655bea60bcf67b6d57adfc8a62891",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "sftp/sftp.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "016586370cc3b53995d86dec8ffa1637f844b339728602bf451692f4aa679f1c",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "sftp/sftp.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "2a3cb64b006b1b5d05e95d2e1dd253a7ddfd7eeed1ca4ddf5ee539348c298905",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "sftp/sftp.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "e057508d06cef8692d28b26e8fdd32bb742f274e8f7c963ac30a394f4c94c422",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "sftp/sftp_edge_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "c6d3ee9b1375ac17d95464682cc6eb3ea90e488517404a55eac3ac16e54836a8",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "sftp/sftp_integration_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "1bea807b4e31cba68df24a1f0afcabd3f775c07261f89266472db1ee5f293c52",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "sftp/sftp_integration_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "61239161949529e267e3cc84797c327e42240367f779b53d0ecd4c0d40511166",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "sftp/sftp_integration_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "950aaedf58e4514f0ccedc94ccd24f119462205a747725c6f478ae39d637955f",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "sftp/sftp_integration_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "d472142f976dab99643732988b2443c5c4c01ff3e34471d415ece7d93d897c1e",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "sftp/subroot_security_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "223ac62626c8f3bfbf751ac14c733be2160b5c1a3e2b685e1d04714ac4e4e580",
+      "count": 1
+    }
+  ]
+}
