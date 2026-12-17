@@ -4,7 +4,7 @@
 
 1. Read [`AGENTS.md`](AGENTS.md) and the affected module's docs.
 2. Run standalone Go tests in the affected module.
-3. Identify owned dependencies and reverse dependants in `modules.json`.
+3. Identify owned dependencies and reverse dependants of the affected package.
 4. Preserve unrelated work and generated/corpus provenance.
 
 ## Changes
@@ -24,8 +24,7 @@ the affected stable decision entries, and complete the Specification Decisions
 section of the pull request template. An unresolved interpretation or stale
 source pin is release-blocking; peer behavior cannot silently select policy.
 
-Selected full mutation qualification must finish with zero surviving viable
-mutants. Local mutation is optional, not a universal contribution prerequisite.
+Mutation testing is optional and developer-local, not a PR prerequisite.
 
 Do not fork shared verification workflows, add permanent replacements, machine-specific
 paths, bypass flags, broad mutation exclusions, or aggregate quality metrics
@@ -48,72 +47,42 @@ does not prove compatible-service conformance. See the
 The non-releasable [tabular ingestion module](integration/tabular-ingestion/README.md)
 has its own standalone public-dependency test command.
 
-With the checksum-pinned public verifier selected by `.golib.yaml`, use:
-
-```bash
-make inventory
-make check
-make ci
-```
-
-Both Make routes use bounded local checks. Base-free checks run seeds/corpora;
-changed-source CI selects bounded active smoke for causally affected targets.
-Ordinary CI consumes the public verifier without building it from source. A
-single local race selects create-only publication among 16 joined writers,
-requiring one success and 15 precondition failures, once with a two-minute bound.
-
-Short active exploration selects one target; optional local mutation selects
-one package:
+`scripts/check.sh` runs the same checks as CI: `go vet`, `go test -race`, the
+glippy lint configured in `.glippy.toml`, govulncheck and gosec. Tool versions
+are pinned in `tools/go.mod`, so the Go toolchain is the only prerequisite.
+Run one step with `scripts/check.sh test` (or `vet`, `lint`, `vuln`, `gosec`).
+`API_BASE=<commit> scripts/check.sh api` fails on incompatible API changes
+since that commit; CI runs it against the pull request's base.
+The tabular ingestion module runs without `-race` and outside the API check.
+CI also runs a 10,000-iteration fuzz smoke for each of the seven fuzz targets.
+Short active exploration selects one target:
 
 ```bash
 GOMAXPROCS=2 GOWORK=off go test -run '^$' -fuzz '^FuzzParsePath$' -fuzztime=2s -parallel=1 -timeout=2m .
-golib mutation --module . --package ./local
 ```
 
-`make check-full` retains all seven native 10000x fuzz campaigns, local/memory
-streaming and listing benchmarks, and full coverage, race, mutation, API,
-security and documentation qualification. Filesystem containment, atomic
-publication, stream/session ownership and adapter changes retain their affected
-fault and conformance tests; service qualification needs a disposable live
-endpoint. Public API changes retain compatibility and directly affected public
-consumers, including the owned ingestion module. Release rehearsal remains
-`golib release dry-run --module .`. Report unavailable, skipped and failed
-boundaries honestly; local tests are not hosted-CI or public-release proof.
+Filesystem containment, atomic publication, stream/session ownership and
+adapter changes retain their affected fault and conformance tests; service
+qualification needs a disposable live endpoint. Public API changes retain
+compatibility and directly affected public consumers, including the owned
+ingestion module. Report unavailable, skipped and failed boundaries honestly;
+local tests are not hosted-CI or public-release proof.
 
-## Selected Scheduled Assurance
+glippy accepts the existing findings recorded in each module's `.glippy-baseline.json`; new
+findings fail. Fix a finding, or suppress it inline with
+`//glippy:ignore <rule> <reason>`. Regenerate the baseline after fixing
+findings with:
 
-The separate [selected-assurance caller](.github/workflows/assurance.yml) runs
-only on main, every Thursday at 04:11 UTC. It rotates one current declared root
-fuzz target for 30 seconds, exploring:
-logical path normalization, symlink containment, metadata ownership and
-listing limits, adapter input translation and error redaction.
-The seven targets use local temporary files, memory or fake backend/session
-inputs; they do not qualify live S3/R2, FTP or SFTP services. The owned ingestion
-module and explicit live-endpoint qualification remain separate.
+```bash
+GOWORK=off go tool -modfile=tools/go.mod glippy lint --config=.glippy.toml --generate-baseline=.glippy-baseline.json ./...
+```
 
-Base-free ordinary checks execute deterministic seeds, not active exploration;
-committed-range CI selects affected active smoke. Manual assurance requires an
-exact anchored selector from the root fuzz operation in `.golib.yaml`, for
-example `^FuzzSymlinkContainment$`.
-Empty, unknown and malformed selections refuse.
-The shared job bounds setup and execution to ten minutes, active workers and
-CPU to two, owned memory to 2 GiB, native output to 1 MiB and private-cache
-lifetime. Failure, cancellation, exhausted budgets and cleanup refusal remain
-attributable failures. This lane does not run mutation or replace Required,
-explicit `make check-full`, or relevant release qualification.
+Secret scanning runs gitleaks with `.gitleaks.toml`. Reviewed false positives
+go in `.gitleaksignore` as exact finding fingerprints.
 
 ## Adding A Module
 
 Follow [repository structure policy](AGENTS.md#repository-structure). New modules
-require an explicit purpose, ownership boundary, dependency review, package
-catalog entry, full quality gates, documentation, changelog, license, security
-policy, compatibility plan, and release dry-run.
-
-## Source Documentation
-
-Install the checksum-pinned public verifier declared in `.golib.yaml`.
-`make source-docs-check` validates objective Go comment, marker, link and
-generated-producer structure; `make check`, `make check-full` and `make ci`
-require it before their existing checks. Shared CI runs the same strict
-contract and includes its result in Required. This is structural enforcement,
-not a substitute for source-truth review or behavioral verification.
+require an explicit purpose, ownership boundary, dependency review, full
+quality gates, documentation, changelog, license, security policy and
+compatibility plan.

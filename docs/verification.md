@@ -8,10 +8,8 @@ failure guarantee. Unit and in-process integration tests run in
 endpoint is explicitly configured; the current workflow and manifest do not
 provision MinIO.
 
-Local commands and CI use the same strict contract through the v2.1.1
-`go-library-tools` release pinned in `.golib.yaml`. The repository keeps only
-package policy, source-specific evidence, and fixtures; shared gate
-implementation is supplied by the pinned tool.
+Local commands and CI use the same checks through `scripts/check.sh`, with
+tools pinned in `tools/go.mod`.
 
 ## Adapter conformance
 
@@ -65,30 +63,16 @@ bounds can be lowered or raised explicitly; exceeding them returns an error.
 
 ## Required gates
 
-The ordinary contract runs bounded local checks, deterministic tests and fuzz
-seeds/corpora, plus the selected local create-only publication race. It does not
-run full fuzz, benchmark or mutation campaigns:
+`scripts/check.sh` runs `go vet`, race-enabled tests for the root module,
+glippy, govulncheck and gosec for both owned modules:
 
 ```sh
-make check
+scripts/check.sh
 ```
 
-Repository structure, manifest, workflow, and shared configuration validation
-also run through the bounded local route:
-
-```sh
-make ci
-```
-
-Changed-source CI adds bounded active smoke for affected fuzz targets. For short
-single-target exploration and optional local mutation, see
-[contributing](../CONTRIBUTING.md#verification). The original seven 10000x fuzz
-budgets (each 20m), local/memory streaming and listing benchmarks (1x/20m),
-full coverage/race, API, security, documentation and mutation checks remain:
-
-```sh
-make check-full
-```
+CI also runs a 10,000-iteration fuzz smoke for each of the seven fuzz targets
+and the API check against the pull request's base. For short single-target
+exploration, see [contributing](../CONTRIBUTING.md#verification).
 
 For the separate live boundary, provision a disposable compatible service and
 set `S3_INTEGRATION_ENDPOINT`, `S3_INTEGRATION_ACCESS_KEY` and
@@ -100,7 +84,7 @@ GOWORK=off go test -run '^TestCompatibleServiceConformance$' -count=1 -timeout=3
 
 These tests create and clean their own buckets and objects; they require a
 service and credentials permitting those operations. Neither an unconfigured
-Go run nor the manifest's service-free Make route proves this live boundary.
+Go run nor the service-free CI check proves this live boundary.
 
 Choose the next guide in the [documentation index](README.md)
 or return to the [repository entry](../README.md) for installation and ownership.

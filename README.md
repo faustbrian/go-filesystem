@@ -30,10 +30,6 @@ adapter additionally requires a target supported by `os.Root` and retains the
 standard library's platform-specific filesystem semantics. Network adapters
 require a reachable compatible service.
 
-For ecosystem-wide package selection and composition guidance, see the
-versioned [Golib ecosystem index](https://github.com/faustbrian/go-library-tools/blob/v2.1.1/docs/ecosystem/README.md)
-and [integration and data movement family guidance](https://github.com/faustbrian/go-library-tools/blob/v2.1.1/docs/ecosystem/design-language.md#package-families-and-selection).
-
 ## Installation
 
 ```sh
@@ -265,15 +261,13 @@ Storage and Azure Blob Storage are intentionally outside the initial release.
 
 ```sh
 GOWORK=off go test ./...
-make check
-make ci
+scripts/check.sh
 ```
 
-Ordinary tests run deterministic fuzz seeds, not active exploration. The Make
-routes use the pinned public verifier's bounded local checks; `make check-full`
-retains full scheduled/release campaigns. Live S3/R2 conformance needs an
+Ordinary tests run deterministic fuzz seeds, not active exploration.
+`scripts/check.sh` runs the same checks as CI. Live S3/R2 conformance needs an
 explicit endpoint. See [contributing](CONTRIBUTING.md#verification) for focused
-fuzzing, optional local mutation and owned ingestion-module qualification.
+fuzzing and owned ingestion-module qualification.
 
 ## License
 
@@ -282,8 +276,3 @@ Licensed under the [MIT License](LICENSE).
 ## Documentation navigation
 
 [Complete documentation map](docs/README.md#complete-documentation-map) · [Current source package map](docs/package-map.md)
-
-Use the [versioned ecosystem entry](https://github.com/faustbrian/go-library-tools/blob/v2.1.1/docs/ecosystem/README.md) for package
-selection. The [frozen compatibility cohort](https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/compatibility-sets.md)
-is separate from current package releases and unpublished source changes.
-Adopting them does not silently update that cohort.

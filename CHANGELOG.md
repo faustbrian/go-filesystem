@@ -5,6 +5,16 @@ format follows Keep a Changelog and the project uses Semantic Versioning.
 
 ## Unreleased
 
+### Changed
+
+- Run CI with this repository's own `scripts/check.sh` and standard
+  tools pinned in `tools/go.mod`: `go vet`, race-enabled tests, glippy,
+  govulncheck, gosec, gitleaks and apidiff. The repository no longer
+  depends on go-library-tools; `.golib.yaml`, `modules.json`,
+  `packages.json`, the Makefiles, the cspell setup, the API text
+  baselines, the selected-assurance workflow and the `.verification`
+  evidence are removed.
+
 ## 2.1.0 - 2026-12-15
 
 ### Added
